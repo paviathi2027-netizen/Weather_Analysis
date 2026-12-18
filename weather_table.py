@@ -1,8 +1,8 @@
 import psycopg2
 import os
+import pandas as pd
 
-DATABASE_URL = os.environ.get("postgresql://database_one_svvr_user:Ivi74nGWk4yWEFwkmZ4GL6MlHZjpZyW1@dpg-dcdo52bncjis73d7m7r0-a/database_one_svvr")
-
+DATABASE_URL = "postgresql://database_one_svvr_user:Ivi74nGWk4yWEFwkmZ4GL6MlHZjpZyW1@dpg-dcdo52bncjis73d7m7r0-a.oregon-postgres.render.com/database_one_svvr"
 conn = psycopg2.connect(DATABASE_URL)
 cursor = conn.cursor()
 
@@ -27,19 +27,11 @@ cursor.execute(create_table_query)
 
 conn.commit()
 
-print("Weather table created successfully!")
-
-cursor.close()
-conn.close()
 
 
-import psycopg2
-import os
+df = pd.read_csv("Weather_Analysis/weather_database.csv")
 
-DATABASE_URL = os.environ.get("DATABASE_URL")
 
-conn = psycopg2.connect(DATABASE_URL)
-cursor = conn.cursor()
 
 insert_query = """
 INSERT INTO weather (
@@ -59,53 +51,14 @@ VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
 ON CONFLICT (date) DO NOTHING;
 """
 
-data = (
-    "2023-01-04",
-    5.1,
-    12.4,
-    -0.5,
-    1.2,
-    1.2,
-    72,
-    8.7,
-    290,
-    28500.50,
-    61
-)
-
-cursor.execute(insert_query, data)
+for row in df.itertuples(index=False, name=None):
+    cursor.execute(insert_query, row)
 
 conn.commit()
+
 
 print("New weather record inserted successfully!")
 
 cursor.close()
 conn.close()
 
-
-import pandas as pd
-from flask import send_file
-from io import BytesIO
-
-@app.route("/export_weather")
-def export_weather():
-
-    conn = psycopg2.connect(DATABASE_URL)
-
-    query = "SELECT * FROM weather ORDER BY date;"
-
-    df = pd.read_sql(query, conn)
-
-    conn.close()
-
-    # Convert DataFrame to CSV in memory
-    output = BytesIO()
-    output.write(df.to_csv(index=False).encode("utf-8"))
-    output.seek(0)
-
-    return send_file(
-        output,
-        mimetype="text/csv",
-        as_attachment=True,
-        download_name="weather_data.csv"
-    )

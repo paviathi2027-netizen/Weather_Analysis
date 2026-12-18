@@ -150,7 +150,51 @@ def weather():
 
 @app.route("/weatherdata")
 def get_data():
-    return render_template("Weather_data.html")
+    conn = psycopg2.connect(DATABASE_URL)
+    cursor = conn.cursor()
+    cursor.execute("""
+        SELECT * FROM weather
+        ORDER BY date;
+    """)
+
+    weather_data = cursor.fetchall()
+
+    # Calculate summary statistics
+    cursor.execute("""
+        SELECT
+            COUNT(*),
+            ROUND(AVG(temperature_mean)::numeric, 2),
+            ROUND(MAX(temperature_max)::numeric, 2),
+            ROUND(AVG(humidity)::numeric, 2)
+        FROM weather;
+    """)
+
+    stats = cursor.fetchone()
+
+    # Prepare chart data
+    chart_dates = [str(row[1]) for row in weather_data]
+    mean_temps = [row[2] for row in weather_data]
+    max_temps = [row[3] for row in weather_data]
+    min_temps = [row[4] for row in weather_data]
+    rainfall = [row[5] for row in weather_data]
+
+    cursor.close()
+    conn.close()
+
+    return render_template(
+        "Weather_data.html",
+        weather_data=weather_data,
+        total_records=stats[0],
+        avg_temp=stats[1] or 0,
+        max_temp=stats[2] or 0,
+        avg_humidity=stats[3] or 0,
+        chart_dates=chart_dates,
+        mean_temps=mean_temps,
+        max_temps=max_temps,
+        min_temps=min_temps,
+        rainfall=rainfall
+    )
+
 
 
 if __name__ == "__main__":

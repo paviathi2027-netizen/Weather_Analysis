@@ -2,13 +2,13 @@
 import os
 from flask import Flask, render_template, request, redirect, url_for, flash
 import psycopg2
-
+import os
 
 app = Flask(__name__)
 app.secret_key = "my_secret_key"
 
-DATABASE_URL = "postgresql://database_one_svvr_user:Ivi74nGWk4yWEFwkmZ4GL6MlHZjpZyW1@dpg-dcdo52bncjis73d7m7r0-a/database_one_svvr"
 
+DATABASE_URL = os.environ.get("DATABASE_URL")
 
 
 
@@ -79,6 +79,73 @@ def sign_up():
         conn.close()
     return render_template("sign_up.html")
 
+
+@app.route("/weather", methods=["GET", "POST"])
+def weather():
+
+    if request.method == "POST":
+
+        # Get data from HTML form
+        date = request.form.get("date")
+        temperature_mean = request.form.get("temperature_mean")
+        temperature_max = request.form.get("temperature_max")
+        temperature_min = request.form.get("temperature_min")
+        precipitation = request.form.get("precipitation")
+        rain = request.form.get("rain")
+        humidity = request.form.get("humidity")
+        wind_speed = request.form.get("wind_speed")
+        wind_direction = request.form.get("wind_direction")
+        sunshine_duration = request.form.get("sunshine_duration")
+        weather_code = request.form.get("weather_code")
+
+        conn = psycopg2.connect(DATABASE_URL)
+        cursor = conn.cursor()
+
+        insert_query = """
+        INSERT INTO weather (
+            date, temperature_mean, temperature_max,
+            temperature_min, precipitation, rain, humidity,
+            wind_speed, wind_direction, sunshine_duration,
+            weather_code
+        )
+        VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+        ON CONFLICT (date) DO NOTHING
+        RETURNING id;
+        """
+
+        data = (
+            date,
+            temperature_mean,
+            temperature_max,
+            temperature_min,
+            precipitation,
+            rain,
+            humidity,
+            wind_speed,
+            wind_direction,
+            sunshine_duration,
+            weather_code
+        )
+
+        try:
+            cursor.execute(insert_query, data)
+            result = cursor.fetchone()
+            conn.commit()
+
+            if result:
+                return "Weather record inserted successfully!"
+
+            return "A weather record already exists for this date!"
+
+        except (Exception, psycopg2.Error) as e:
+            conn.rollback()
+            return f"Error: {e}"
+
+        finally:
+            cursor.close()
+            conn.close()
+
+    return render_template("weather.html")
 
 if __name__ == "__main__":
     app.run(

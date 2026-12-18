@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Weather Data Entry</title>
+</head>
+<body>
+
+    <h2>Enter Weather Information</h2>
+
+    <form method="POST" action="/weather">
+
+        <label>Date:</label>
+        <input type="date" name="date" required>
+        <br><br>
+
+        <label>Mean Temperature:</label>
+        <input type="number" step="any" name="temperature_mean" required>
+        <br><br>
+
+        <label>Maximum Temperature:</label>
+        <input type="number" step="any" name="temperature_max" required>
+        <br><br>
+
+        <label>Minimum Temperature:</label>
+        <input type="number" step="any" name="temperature_min" required>
+        <br><br>
+
+        <label>Precipitation:</label>
+        <input type="number" step="any" name="precipitation" required>
+        <br><br>
+
+        <label>Rain:</label>
+        <input type="number" step="any" name="rain" required>
+        <br><br>
+
+        <label>Humidity:</label>
+        <input type="number" step="any" name="humidity" required>
+        <br><br>
+
+        <label>Wind Speed:</label>
+        <input type="number" step="any" name="wind_speed" required>
+        <br><br>
+
+        <label>Wind Direction:</label>
+        <input type="number" step="any" name="wind_direction" required>
+        <br><br>
+
+        <label>Sunshine Duration:</label>
+        <input type="number" step="any" name="sunshine_duration" required>
+        <br><br>
+
+        <label>Weather Code:</label>
+        <input type="number" name="weather_code" required>
+        <br><br>
+
+        <button type="submit">Save Weather Data</button>
+
+    </form>
+
+</body>
+</html>
